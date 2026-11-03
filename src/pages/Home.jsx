@@ -1,26 +1,13 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import Reveal from '../components/Reveal'
+import { ArrowIcon, DownloadIcon } from '../components/icons'
+import { socialLinks } from '../data/socials'
+import { projects } from '../data/projects'
 import styles from './Home.module.css'
 
-const GithubIcon = () => (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-    <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
-  </svg>
-)
-
-const LinkedinIcon = () => (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-    <path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z" />
-    <circle cx="4" cy="4" r="2" />
-  </svg>
-)
-
-const MailIcon = () => (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <rect width="20" height="16" x="2" y="4" rx="2" />
-    <path d="m22 7-8.97 5.7a1.94 1.94 0 01-2.06 0L2 7" />
-  </svg>
-)
+const roles = ['Fullstack Developer', 'Web Developer', 'UI/UX Enthusiast']
+const featuredIds = [5, 7, 3]
 
 const techs = [
   { name: 'HTML5', color: '#e34f26', bg: '#2a1208',
@@ -32,7 +19,7 @@ const techs = [
   { name: 'React', color: '#61dafb', bg: '#071c22',
     icon: <svg viewBox="0 0 24 24" fill="#61dafb" width="32" height="32"><path d="M14.23 12.004a2.236 2.236 0 0 1-2.235 2.236 2.236 2.236 0 0 1-2.236-2.236 2.236 2.236 0 0 1 2.235-2.236 2.236 2.236 0 0 1 2.236 2.236zm2.648-10.69c-1.346 0-3.107.96-4.888 2.622-1.78-1.653-3.542-2.602-4.887-2.602-.41 0-.783.093-1.106.278-1.375.793-1.683 3.264-.973 6.365C1.98 8.917 0 10.42 0 12.004c0 1.59 1.99 3.097 5.043 4.03-.704 3.113-.39 5.588.988 6.38.32.187.69.275 1.102.275 1.345 0 3.107-.96 4.888-2.624 1.78 1.654 3.542 2.603 4.887 2.603.41 0 .783-.09 1.106-.275 1.374-.792 1.683-3.263.973-6.365C22.02 15.096 24 13.59 24 12.004c0-1.59-1.99-3.097-5.043-4.032.704-3.11.39-5.587-.988-6.38-.318-.184-.688-.277-1.092-.278zm-.005 1.09c.285 0 .514.057.7.16.589.34.852 1.402.658 2.86-.04.301-.1.611-.177.928a24.05 24.05 0 0 0-3.12-.535 24.526 24.526 0 0 0-2.005-2.41c.966-.842 1.914-1.303 2.594-1.304zm-9.49 1.049c.682 0 1.632.462 2.597 1.305A24.57 24.57 0 0 0 7.97 6.163a23.959 23.959 0 0 0-.18-.928c-.197-1.457.067-2.52.655-2.86.186-.103.415-.16.699-.16zm3.008 5.662c.538.032 1.073.086 1.6.16a23.03 23.03 0 0 1-.759 1.762c-.21-.38-.427-.771-.655-1.168-.228-.398-.45-.795-.668-1.19.16-.062.32-.12.482-.175zm-1.174.176c-.217.396-.44.794-.668 1.193-.228.397-.444.788-.654 1.166a23.68 23.68 0 0 1-.761-1.765 22.27 22.27 0 0 1 1.603-.16l.48.566zM12 8.57c.5.5 1.011 1.07 1.518 1.694-.5-.02-1.01-.03-1.518-.03s-1.017.01-1.518.03A23.86 23.86 0 0 1 12 8.57zm-5.248.598c.159.395.338.794.534 1.195a23.11 23.11 0 0 0-2.808.727 23.107 23.107 0 0 1 2.274-1.922zm10.496 0c.797.601 1.57 1.255 2.274 1.922a23.107 23.107 0 0 0-2.808-.727c.196-.401.375-.8.534-1.195z"/></svg> },
   { name: 'Vue.js', color: '#ffffff', bg: '#111111',
-    icon: <svg viewBox="0 0 24 24" fill="white" width="32" height="32"><path d="M11.5725 0c-.1763 0-.3098.0013-.3584.0067-.0516.0053-.2159.021-.3636.0328-3.4088.3073-6.6017 2.1463-8.624 4.9728C1.1004 6.584.3802 8.3666.1082 10.255c-.0962.659-.108.8537-.108 1.7474s.0118 1.0884.108 1.7476c.652 4.506 3.8591 8.2919 8.2087 9.6945.7789.2511 1.6.4223 2.5337.5255.3636.04 1.9354.04 2.299 0 1.6117-.1783 2.9772-.577 4.3237-1.2643.2065-.1056.2464-.1337.2183-.1573-.0188-.0139-.8987-1.1938-1.9543-2.62l-1.919-2.592-2.4047-3.5583c-1.3231-1.9564-2.4117-3.556-2.4211-3.556-.0094-.0026-.0187 1.5609-.0235 3.4687-.0067 3.3337-.0084 3.4753-.0516 3.5605-.061.115-.108.1618-.2064.2134-.075.0374-.1408.044-.495.044H7.81l-.1146-.073c-.0757-.0477-.1233-.1015-.1585-.1732l-.05-.106.0056-4.7044.0067-4.7048.0785-.099c.0411-.0561.1224-.1231.1824-.1553.1013-.0467.1409-.0516.5567-.0516.4853 0 .5792.0187.7423.1697.0512.0462 1.3361 1.9922 2.8919 4.3247l4.5389 6.7948 1.8248 2.7312.0936-.0615c.8143-.5338 1.6748-1.2985 2.3568-2.0853 1.4082-1.6419 2.321-3.6567 2.6276-5.8276.0962-.659.108-.8537.108-1.7474s-.0118-1.0884-.108-1.7476c-.652-4.506-3.8591-8.2919-8.2087-9.6945-.7583-.2448-1.5892-.4142-2.4963-.5105-.2247-.0235-1.8456-.0468-2.1881-.0468z"/></svg> },
+    icon: <svg viewBox="0 0 24 24" fill="currentColor" width="32" height="32"><path d="M11.5725 0c-.1763 0-.3098.0013-.3584.0067-.0516.0053-.2159.021-.3636.0328-3.4088.3073-6.6017 2.1463-8.624 4.9728C1.1004 6.584.3802 8.3666.1082 10.255c-.0962.659-.108.8537-.108 1.7474s.0118 1.0884.108 1.7476c.652 4.506 3.8591 8.2919 8.2087 9.6945.7789.2511 1.6.4223 2.5337.5255.3636.04 1.9354.04 2.299 0 1.6117-.1783 2.9772-.577 4.3237-1.2643.2065-.1056.2464-.1337.2183-.1573-.0188-.0139-.8987-1.1938-1.9543-2.62l-1.919-2.592-2.4047-3.5583c-1.3231-1.9564-2.4117-3.556-2.4211-3.556-.0094-.0026-.0187 1.5609-.0235 3.4687-.0067 3.3337-.0084 3.4753-.0516 3.5605-.061.115-.108.1618-.2064.2134-.075.0374-.1408.044-.495.044H7.81l-.1146-.073c-.0757-.0477-.1233-.1015-.1585-.1732l-.05-.106.0056-4.7044.0067-4.7048.0785-.099c.0411-.0561.1224-.1231.1824-.1553.1013-.0467.1409-.0516.5567-.0516.4853 0 .5792.0187.7423.1697.0512.0462 1.3361 1.9922 2.8919 4.3247l4.5389 6.7948 1.8248 2.7312.0936-.0615c.8143-.5338 1.6748-1.2985 2.3568-2.0853 1.4082-1.6419 2.321-3.6567 2.6276-5.8276.0962-.659.108-.8537.108-1.7474s-.0118-1.0884-.108-1.7476c-.652-4.506-3.8591-8.2919-8.2087-9.6945-.7583-.2448-1.5892-.4142-2.4963-.5105-.2247-.0235-1.8456-.0468-2.1881-.0468z"/></svg> },
   { name: 'Tailwind CSS', color: '#06b6d4', bg: '#041e23',
     icon: <svg viewBox="0 0 24 24" fill="#06b6d4" width="32" height="32"><path d="M12.001,4.8c-3.2,0-5.2,1.6-6,4.8c1.2-1.6,2.6-2.2,4.2-1.8c0.913,0.228,1.565,0.89,2.288,1.624 C13.666,10.618,15.027,12,18.001,12c3.2,0,5.2-1.6,6-4.8c-1.2,1.6-2.6,2.2-4.2,1.8c-0.913-0.228-1.565-0.89-2.288-1.624 C16.337,6.182,14.976,4.8,12.001,4.8z M6.001,12c-3.2,0-5.2,1.6-6,4.8c1.2-1.6,2.6-2.2,4.2-1.8c0.913,0.228,1.565,0.89,2.288,1.624 c1.177,1.194,2.538,2.576,5.512,2.576c3.2,0,5.2-1.6,6-4.8c-1.2,1.6-2.6,2.2-4.2,1.8c-0.913-0.228-1.565-0.89-2.288-1.624 C10.337,13.382,8.976,12,6.001,12z"/></svg> },
   { name: 'Git', color: '#f05032', bg: '#250c07',
@@ -49,89 +36,196 @@ const techs = [
     icon: <svg viewBox="0 0 24 24" fill="#336791" width="32" height="32"><path d="M17.128 0a10.134 10.134 0 0 0-2.755.403l-.063.02A10.922 10.922 0 0 0 12.6.258C11.422.238 10.41.524 9.594 1 8.79.721 7.122.24 5.364.336 4.14.403 2.804.775 1.814 1.82.827 2.865.305 4.482.415 6.682c.03.607.203 1.597.49 2.879s.69 2.783 1.193 4.152c.503 1.37 1.054 2.6 1.915 3.452.43.426 1.022.815 1.74.842.47.018.895-.16 1.258-.43.148.134.298.249.44.34.28.183.559.324.837.424a2.97 2.97 0 0 0 1.947.103l-.012.123c-.058.808.04 1.567.37 2.212.315.62.842 1.023 1.35 1.14.46.105.895.01 1.203-.158.154-.084.29-.197.38-.324.554.61 1.36.985 2.401.97 1.003-.016 1.788-.395 2.384-1.007.59-.607.98-1.43 1.214-2.369.157-.625.243-1.245.28-1.851l.032.018c.609.345 1.284.434 1.93.277.716-.176 1.399-.68 1.81-1.446.31-.573.47-1.233.516-1.937a8.513 8.513 0 0 0-.123-2.026c-.24-1.532-.632-2.88-1.014-3.757-.296-.68-.57-1.2-.865-1.579a3.07 3.07 0 0 0-.634-.645C21.136.847 19.397.097 17.5.005L17.128 0zm-.07 1.32c1.67-.04 3.212.56 4.206 1.405.3.256.567.575.81 1.109.243.534.59 1.36.832 2.873.219 1.393.216 2.683-.014 3.669-.209.903-.54 1.46-.944 1.763a1.457 1.457 0 0 1-1.212.253c-.44-.108-.878-.43-1.207-.895-.162-.23-.3-.49-.41-.77-.112-.283-.189-.583-.239-.887l-.028-.187-1.293.195.025.165c.077.518.217 1.005.418 1.45.099.222.218.432.351.627.027.038.054.076.082.113-.16.76-.411 1.542-.739 2.192-.41.818-.896 1.33-1.367 1.547a1.55 1.55 0 0 1-1.15.077c-.339-.091-.638-.296-.826-.553-.188-.257-.28-.57-.294-.918l-.01-.254 1.328-.117-.014.148a1.01 1.01 0 0 0 .135.62c.094.157.24.285.422.335.363.1.81-.054 1.178-.47.368-.418.66-1.075.844-1.94l.022-.105-.09-.063c-.574-.4-1.017-.98-1.253-1.637-.15-.415-.213-.862-.196-1.313.017-.453.115-.913.298-1.35.363-.876 1.03-1.652 1.947-2.15a4.935 4.935 0 0 1 2.467-.573zm-4.984.544c.435 0 .844.044 1.206.115-.386.28-.752.6-1.08.96-.522.562-.93 1.198-1.205 1.867-.276.667-.404 1.372-.38 2.077.023.705.2 1.418.541 2.066.272.519.651.984 1.114 1.354-.063.148-.124.297-.18.444-.292.77-.485 1.57-.521 2.283a4.257 4.257 0 0 1-.164-.11c-.507-.36-.98-.986-1.4-1.77a12.5 12.5 0 0 1-.896-2.442 18.04 18.04 0 0 1-.4-2.49c-.064-.832-.03-1.53.064-2.044.14-.777.394-1.215.688-1.477.294-.262.66-.42 1.142-.519a5.72 5.72 0 0 1 1.471-.314zm-5.51.695c1.062-.016 2.038.213 2.618.455-.42.432-.78.908-1.07 1.4-.367.621-.608 1.266-.732 1.91-.124.642-.125 1.285-.037 1.895.177 1.215.67 2.285 1.318 3.046l.074.087c-.053.14-.093.263-.12.367-.128.499-.113.865-.015 1.152.088.261.248.454.436.59.188.135.41.206.64.224.226.017.46-.017.68-.105.136-.054.27-.13.396-.227.123.165.255.315.399.438.51.435 1.166.586 1.872.437.045-.01.088-.022.132-.034-.107.572-.274 1.105-.49 1.55-.34.703-.77 1.138-1.207 1.341-.437.202-.9.194-1.35-.07-.45-.263-.87-.784-1.124-1.533l-.144-.43-1.254.42.145.43c.363 1.082 1.003 1.863 1.79 2.307.388.22.815.34 1.254.35-.152.302-.36.522-.59.651-.292.162-.618.203-.985.12-.37-.084-.762-.305-.997-.773-.235-.469-.312-1.181-.218-2.177l.034-.36-1.32-.12-.034.358c-.109 1.14-.012 2.08.378 2.828.08.155.174.297.28.427-.644-.097-1.14-.44-1.52-.976-.464-.657-.76-1.608-.895-2.673-.135-1.066-.112-2.217.014-3.234.063-.507.152-.977.253-1.38.101-.4.21-.721.31-.924l.154-.32-.307-.187c-.764-.466-1.37-1.264-1.773-2.242a8.534 8.534 0 0 1-.531-2.619c-.064-1.9.39-3.14 1.004-3.832.616-.693 1.479-1.044 2.553-1.105a8.048 8.048 0 0 1 .656-.01zm5.866 5.89c.077.462.095.922.046 1.358-.075.652-.283 1.232-.607 1.698-.173.247-.375.456-.588.617-.213.162-.431.267-.636.31-.41.087-.745-.06-.944-.364-.196-.302-.255-.782-.097-1.404.159-.625.538-1.358 1.175-2.032a5.348 5.348 0 0 1 1.65-1.183zm-3.85 1.09a3.6 3.6 0 0 0 .029.163c.064.38.194.77.387 1.13.256.482.624.893 1.077 1.156l-.164.38c-.275.64-.45 1.275-.507 1.85-.057.573 0 1.067.178 1.45.077.17.176.32.297.449-.19-.162-.376-.343-.547-.543-.561-.655-.953-1.566-1.1-2.572a5.952 5.952 0 0 1 .034-1.76 5.88 5.88 0 0 1 .316-1.703z"/></svg> },
 ]
 
-export default function Home() {
-  const heroRef = useRef(null)
+function useTypewriter(words, { typeMs = 85, deleteMs = 45, holdMs = 1600 } = {}) {
+  const [index, setIndex] = useState(0)
+  const [text, setText] = useState('')
+  const [deleting, setDeleting] = useState(false)
 
   useEffect(() => {
-    const el = heroRef.current
+    const word = words[index]
+    let delay = deleting ? deleteMs : typeMs
+    if (!deleting && text === word) delay = holdMs
+
+    const timer = setTimeout(() => {
+      if (!deleting && text === word) {
+        setDeleting(true)
+      } else if (deleting && text === '') {
+        setDeleting(false)
+        setIndex(i => (i + 1) % words.length)
+      } else {
+        setText(word.slice(0, text.length + (deleting ? -1 : 1)))
+      }
+    }, delay)
+    return () => clearTimeout(timer)
+  }, [text, deleting, index, words, typeMs, deleteMs, holdMs])
+
+  return text
+}
+
+function CodeCard() {
+  const ref = useRef(null)
+
+  const handleMove = e => {
+    const el = ref.current
     if (!el) return
-    el.style.opacity = '0'
-    el.style.transform = 'translateY(24px)'
-    requestAnimationFrame(() => {
-      el.style.transition = 'opacity 0.6s ease, transform 0.6s ease'
-      el.style.opacity = '1'
-      el.style.transform = 'translateY(0)'
-    })
-  }, [])
+    const rect = el.getBoundingClientRect()
+    const x = (e.clientX - rect.left) / rect.width - 0.5
+    const y = (e.clientY - rect.top) / rect.height - 0.5
+    el.style.setProperty('--rx', `${-y * 10}deg`)
+    el.style.setProperty('--ry', `${x * 12}deg`)
+  }
+
+  const reset = () => {
+    ref.current?.style.setProperty('--rx', '0deg')
+    ref.current?.style.setProperty('--ry', '0deg')
+  }
+
+  return (
+    <div className={styles.visualWrap} onMouseMove={handleMove} onMouseLeave={reset}>
+      <div className={styles.mockup} ref={ref}>
+        <div className={styles.mockupBar}>
+          <span /><span /><span />
+          <p className={styles.fileName}>developer.js</p>
+        </div>
+        <div className={styles.mockupCode}>
+          <p><span className={styles.keyword}>const</span> <span className={styles.fn}>Developer</span> = () =&gt; &#123;</p>
+          <p>&nbsp;&nbsp;<span className={styles.keyword}>return</span> &#123;</p>
+          <p>&nbsp;&nbsp;&nbsp;&nbsp;name: <span className={styles.str}>"Bayu Rizky Prayinusa"</span>,</p>
+          <p>&nbsp;&nbsp;&nbsp;&nbsp;role: <span className={styles.str}>"Web Dev"</span>,</p>
+          <p>&nbsp;&nbsp;&nbsp;&nbsp;passion: <span className={styles.str}>"Impact"</span>,</p>
+          <p>&nbsp;&nbsp;&#125;</p>
+          <p>&#125;</p>
+          <p className={styles.blink}>_</p>
+        </div>
+      </div>
+
+      <div className={`${styles.chip} ${styles.chipTop}`}>
+        <strong>4+</strong>
+        <span>Years<br />Experience</span>
+      </div>
+      <div className={`${styles.chip} ${styles.chipBottom}`}>
+        <strong>10+</strong>
+        <span>Projects<br />Completed</span>
+      </div>
+    </div>
+  )
+}
+
+export default function Home() {
+  const role = useTypewriter(roles)
+  const featured = featuredIds.map(id => projects.find(p => p.id === id)).filter(Boolean)
 
   return (
     <div className={styles.page}>
       {/* Hero */}
-      <section className={styles.hero} ref={heroRef}>
+      <section className={styles.hero}>
         <div className={styles.heroContent}>
+          <span className={styles.status}>
+            <span className={styles.pulse} />
+            Available for freelance &amp; full-time
+          </span>
+
           <p className={styles.greeting}>Hi, I'm Bayu Rizky Prayinusa 👋</p>
           <h1 className={styles.headline}>
             I Build Websites<br />
-            That <span className={styles.accent}>Make an Impact</span>
+            That <span className="gradient-text">Make an Impact</span>
           </h1>
+          <p className={styles.role}>
+            <span className={styles.rolePrefix}>&gt;</span> {role}
+            <span className={styles.caret} />
+          </p>
           <p className={styles.sub}>
-            I'm a web developer who creates modern, responsive,<br />
-            and user-friendly websites.
+            I'm a fullstack developer turning ideas into fast, scalable
+            web apps — from pixel-perfect UI to reliable APIs.
           </p>
 
-          
-         <div className={styles.actions}>
-          <Link to="/projects" className={styles.btnPrimary}>
-            View My Projects →
-          </Link>
+          <div className={styles.actions}>
+            <Link to="/projects" className={styles.btnPrimary}>
+              View My Projects <ArrowIcon />
+            </Link>
+            <Link to="/contact" className={styles.btnSecondary}>
+              Contact Me
+            </Link>
+            <a href="/cv.pdf" download="Resume_Bayu_Rizky_Prayinusa.pdf" className={styles.btnGhost}>
+              <DownloadIcon /> Download CV
+            </a>
+          </div>
 
-          <Link to="/contact" className={styles.btnSecondary}>
-            Contact Me
-          </Link>
-
-          <a
-            href="/cv.pdf"
-            download="Resume_Bayu_RizkyP.pdf"
-            className={styles.btnSecondary}
-          >
-            Download CV
-          </a>
-        </div>
-          
           <div className={styles.socials}>
-            <a href="https://github.com/BayuRizkyP" target="_blank" rel="noreferrer" className={styles.socialBtn} aria-label="GitHub"><GithubIcon /></a>
-            <a href="https://www.linkedin.com/in/bayurizkyprayinusa/" target="_blank" rel="noreferrer" className={styles.socialBtn} aria-label="LinkedIn"><LinkedinIcon /></a>
-            <a href="mailto:bayurizkyprayinusa@gmail.com" className={styles.socialBtn} aria-label="Email"><MailIcon /></a>
+            {socialLinks.map(({ href, label, Icon, external }) => (
+              <a
+                key={label}
+                href={href}
+                className={styles.socialBtn}
+                aria-label={label}
+                {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}
+              >
+                <Icon size={20} />
+              </a>
+            ))}
           </div>
         </div>
+
         <div className={styles.heroVisual}>
-          <div className={styles.mockup}>
-            <div className={styles.mockupBar}>
-              <span /><span /><span />
-            </div>
-            <div className={styles.mockupCode}>
-              <p><span className={styles.keyword}>const</span> <span className={styles.fn}>Developer</span> = () =&gt; &#123;</p>
-              <p>&nbsp;&nbsp;<span className={styles.keyword}>return</span> &#123;</p>
-              <p>&nbsp;&nbsp;&nbsp;&nbsp;name: <span className={styles.str}>"Bayu Rizky Prayinusa"</span>,</p>
-              <p>&nbsp;&nbsp;&nbsp;&nbsp;role: <span className={styles.str}>"Web Dev"</span>,</p>
-              <p>&nbsp;&nbsp;&nbsp;&nbsp;passion: <span className={styles.str}>"Impact"</span>,</p>
-              <p>&nbsp;&nbsp;&#125;</p>
-              <p>&#125;</p>
-              <p className={styles.blink}>_</p>
-            </div>
+          <CodeCard />
+        </div>
+      </section>
+
+      {/* Tech Stack marquee */}
+      <section className={styles.techSection}>
+        <p className={styles.sectionLabel}>TECHNOLOGIES I USE</p>
+        <div className={styles.marquee}>
+          <div className={styles.track}>
+            {[...techs, ...techs].map((tech, i) => (
+              <div
+                key={`${tech.name}-${i}`}
+                className={styles.techCard}
+                style={{ '--tech-color': tech.color }}
+                aria-hidden={i >= techs.length}
+              >
+                <span className={styles.techIcon}>{tech.icon}</span>
+                <span className={styles.techName}>{tech.name}</span>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Tech Stack */}
-      <section className={styles.techSection}>
-        <p className={styles.techLabel}>TECHNOLOGIES I USE</p>
-        <div className={styles.techGrid}>
-          {techs.map((tech) => (
-            <div key={tech.name} className={styles.techCard} style={{ '--tech-color': tech.color, '--tech-bg': tech.bg }}>
-              <div className={styles.techIcon}>{tech.icon}</div>
-              <span className={styles.techName}>{tech.name}</span>
-            </div>
+      {/* Featured projects */}
+      <section className={styles.featured}>
+        <Reveal className={styles.featuredHead}>
+          <div>
+            <p className={styles.sectionLabelLeft}>SELECTED WORK</p>
+            <h2 className={styles.sectionTitle}>
+              Featured <span className="gradient-text">Projects</span>
+            </h2>
+          </div>
+          <Link to="/projects" className={styles.seeAll}>
+            See all projects <ArrowIcon />
+          </Link>
+        </Reveal>
+
+        <div className={styles.featuredGrid}>
+          {featured.map((p, i) => (
+            <Reveal key={p.id} delay={i * 100}>
+              <a
+                href={p.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.featuredCard}
+                style={{ '--card-color': p.color }}
+              >
+                <div className={styles.featuredThumb}>
+                  <img src={p.images} alt={p.title} />
+                </div>
+                <div className={styles.featuredBody}>
+                  <span className={styles.featuredCat}>{p.category}</span>
+                  <h3>{p.title}</h3>
+                  <p>{p.desc}</p>
+                  <span className={styles.featuredLink}>View Project <ArrowIcon /></span>
+                </div>
+              </a>
+            </Reveal>
           ))}
         </div>
       </section>
