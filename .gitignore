@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+.playwright-cli/
+
+# AHM client demo videos: on hold until CTO/PM approves public use
+src/assets/videos/ahmoil-demo.webm
+src/assets/videos/cbm-demo.webm

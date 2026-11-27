@@ -13,14 +13,8 @@ export default function Layout() {
 
   return (
     <div className={styles.layout}>
-      <div className={styles.backdrop} aria-hidden="true">
-        <span className={`${styles.blob} ${styles.blob1}`} />
-        <span className={`${styles.blob} ${styles.blob2}`} />
-        <span className={`${styles.blob} ${styles.blob3}`} />
-        <span className={styles.grid} />
-      </div>
       <Header />
-      <main className={styles.main} key={pathname}>
+      <main className={styles.main}>
         <Outlet />
       </main>
       <Footer />

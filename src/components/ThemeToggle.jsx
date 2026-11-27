@@ -3,7 +3,7 @@ import { flushSync } from 'react-dom'
 import { SunIcon, MoonIcon } from './icons'
 import styles from './ThemeToggle.module.css'
 
-const getTheme = () => document.documentElement.dataset.theme || 'dark'
+const getTheme = () => document.documentElement.dataset.theme || 'light'
 
 export default function ThemeToggle() {
   const [theme, setTheme] = useState(getTheme)
